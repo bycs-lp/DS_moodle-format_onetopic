@@ -1,0 +1,166 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_onetopic/design_colors
+
+    Colour step of the course design page: the palette in use as large card with numbered colours, the other
+    palettes as compact strips. In the mode "one colour" all palettes are strips with selectable colours.
+
+    @copyright  2026 Dunja Speckner
+    @author     Dunja Speckner
+
+    Example context (json):
+    {
+        "sequence": true,
+        "single": false,
+        "canown": true,
+        "hasactive": true,
+        "active": {
+            "key": "confetti", "name": "Confetti", "iscustom": false, "moving": false, "swap": false, "tools": true,
+            "swatches": [{"index": 0, "strong": "#3D8FD9", "light": "#C9E0F4", "strongtext": "#1D2125", "number": 1,
+                "skipped": false, "selected": false, "moving": false, "draggable": true, "pressed": "true", "label": "Colour 1"}],
+            "slots": []
+        },
+        "groups": [{"name": "Calm", "palettes": [{"key": "classic", "name": "Classic", "recommended": false,
+            "swatches": [{"strong": "#F0A54C", "selected": false, "label": "#F0A54C"}]}]}],
+        "showcustomstrip": true,
+        "singlecolor": "#3D8FD9"
+    }
+}}
+{{#single}}
+    <p class="small text-muted mb-0">{{#str}} single_hint, format_onetopic {{/str}}</p>
+{{/single}}
+
+{{#hasactive}}
+    {{#active}}
+        <div class="format_onetopic-palettecard" data-palette="{{key}}">
+            <h4>
+                <span>{{name}}</span>
+                <span class="badge rounded-pill bg-success-subtle text-success">✓ {{#str}} palette_inuse, format_onetopic {{/str}}</span>
+            </h4>
+            <div class="format_onetopic-swrow" aria-hidden="true">
+                {{#swatches}}<span class="format_onetopic-swatch sm{{#skipped}} skipped{{/skipped}}" style="background-color: {{strong}}"></span>{{/swatches}}
+            </div>
+            <details class="format_onetopic-adjust" data-region="format_onetopic-adjust"{{#adjustopen}} open{{/adjustopen}}>
+                <summary>{{#str}} palette_adjust, format_onetopic {{/str}}
+                    <small class="text-muted">– {{#str}} palette_adjust_hint, format_onetopic {{/str}}</small></summary>
+                <div class="format_onetopic-legend">
+                    <span><span class="format_onetopic-swatch sm" style="background-color: #7CC2EE">2</span> {{#str}} legend_number, format_onetopic {{/str}}</span>
+                    <span><span class="format_onetopic-swatch sm skipped" style="background-color: #7CC2EE"></span> {{#str}} legend_skipped, format_onetopic {{/str}}</span>
+                    {{#canown}}<span>{{#str}} legend_actions, format_onetopic {{/str}}</span>{{/canown}}
+                </div>
+                {{#tools}}
+                <div class="d-flex flex-wrap gap-2 my-2">
+                    {{#moving}}
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="format_onetopic-move" data-dir="-1"
+                            aria-label="{{#str}} moveleft, format_onetopic {{/str}}">◀</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="format_onetopic-move" data-dir="1"
+                            aria-label="{{#str}} moveright, format_onetopic {{/str}}">▶</button>
+                    {{/moving}}
+                    <button type="button" class="btn btn-outline-secondary btn-sm{{#moving}} active{{/moving}}" data-action="format_onetopic-togglemove"
+                        aria-pressed="{{#moving}}true{{/moving}}{{^moving}}false{{/moving}}" title="{{#str}} palette_order_title, format_onetopic {{/str}}">
+                        {{#moving}}✓ {{#str}} palette_orderdone, format_onetopic {{/str}}{{/moving}}{{^moving}}↔ {{#str}} palette_order, format_onetopic {{/str}}{{/moving}}
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm{{#swap}} active{{/swap}}" data-action="format_onetopic-swap"
+                        aria-pressed="{{#swap}}true{{/swap}}{{^swap}}false{{/swap}}" title="{{#str}} palette_swap, format_onetopic {{/str}}">
+                        ⇅ {{#str}} palette_swapshort, format_onetopic {{/str}}
+                    </button>
+                </div>
+                {{/tools}}
+            <div class="format_onetopic-swrow" data-region="format_onetopic-strongrow">
+                {{#swatches}}
+                    <button type="button" class="format_onetopic-swatch{{#skipped}} skipped{{/skipped}}{{#moving}} moving{{/moving}}"
+                        style="background-color: {{strong}}; color: {{strongtext}}" data-index="{{index}}" data-color="{{strong}}"
+                        {{#draggable}}draggable="true"{{/draggable}} aria-label="{{label}}"
+                        {{#pressed}}aria-pressed="{{pressed}}"{{/pressed}}>{{number}}</button>
+                {{/swatches}}
+            </div>
+            <div class="format_onetopic-swrow">
+                {{#swatches}}
+                    <span class="format_onetopic-swatch light{{#skipped}} skipped{{/skipped}}" style="background-color: {{light}}"></span>
+                {{/swatches}}
+            </div>
+            {{#iscustom}}
+                <div class="format_onetopic-swrow">
+                    {{#slots}}
+                        <label class="format_onetopic-swatch{{^hasvalue}} empty{{/hasvalue}}"{{#hasvalue}} style="background-color: {{value}}; color: {{text}}"{{/hasvalue}}>
+                            {{#hasvalue}}✎{{/hasvalue}}{{^hasvalue}}+{{/hasvalue}}
+                            <input type="color" value="{{value}}" data-action="format_onetopic-customcolor" data-slot="{{slot}}"
+                                aria-label="{{#str}} customcolor, format_onetopic, {{slotnumber}} {{/str}}">
+                        </label>
+                    {{/slots}}
+                </div>
+                <span class="small text-muted">{{#str}} palette_custom_help, format_onetopic {{/str}}</span>
+            {{/iscustom}}
+            </details>
+        </div>
+    {{/active}}
+{{/hasactive}}
+
+<div class="format_onetopic-strips">
+    {{#sequence}}<h5 class="h6 mb-0 mt-2">{{#str}} otherpalettes, format_onetopic {{/str}}</h5>{{/sequence}}
+    {{#groups}}
+        <h6 class="format_onetopic-palgroup">{{name}}</h6>
+        <div class="{{#sequence}}format_onetopic-palgrid{{/sequence}}{{#single}}format_onetopic-strips{{/single}}">
+            {{#palettes}}
+                {{#sequence}}
+                    <button type="button" class="format_onetopic-palcard" data-action="format_onetopic-usepalette" data-palette="{{key}}"
+                        aria-label="{{#str}} palette_usenamed, format_onetopic, {{name}} {{/str}}">
+                        <span class="format_onetopic-stripcolors" aria-hidden="true">
+                            {{#swatches}}<span style="background-color: {{strong}}"></span>{{/swatches}}
+                        </span>
+                        <span class="format_onetopic-stripname">{{name}}</span>
+                        {{#recommended}}<span class="badge rounded-pill text-bg-primary">{{#str}} palette_recommended, format_onetopic {{/str}}</span>{{/recommended}}
+                    </button>
+                {{/sequence}}
+                {{#single}}
+                    <div class="format_onetopic-strip" data-palette="{{key}}">
+                        <span class="format_onetopic-stripname">{{name}}</span>
+                        <span class="format_onetopic-swrow mb-0">
+                            {{#swatches}}
+                                <button type="button" class="format_onetopic-swatch sm pick{{#selected}} selected{{/selected}}" style="background-color: {{strong}}"
+                                    data-action="format_onetopic-pickcolor" data-color="{{strong}}" aria-label="{{label}}"
+                                    aria-pressed="{{#selected}}true{{/selected}}{{^selected}}false{{/selected}}"></button>
+                            {{/swatches}}
+                        </span>
+                    </div>
+                {{/single}}
+            {{/palettes}}
+        </div>
+    {{/groups}}
+    {{#showcustomstrip}}
+        <h6 class="format_onetopic-palgroup">{{#str}} palgroup_own, format_onetopic {{/str}}</h6>
+        <div class="format_onetopic-palgrid">
+            <button type="button" class="format_onetopic-palcard" data-action="format_onetopic-usepalette" data-palette="custom">
+                <span class="format_onetopic-stripcolors" aria-hidden="true"><span class="empty">+</span></span>
+                <span class="format_onetopic-stripname">{{#str}} palette_custom, format_onetopic {{/str}}</span>
+            </button>
+        </div>
+    {{/showcustomstrip}}
+    {{#single}}
+        {{#canown}}
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <label for="format_onetopic_owncolor" class="mb-0">{{#str}} owncolor, format_onetopic {{/str}}</label>
+                <input type="color" class="form-control form-control-color" id="format_onetopic_owncolor" value="{{singlecolor}}"
+                    data-action="format_onetopic-owncolor">
+            </div>
+        {{/canown}}
+    {{/single}}
+    {{^canown}}
+        <p class="small text-muted mb-0">{{#str}} owncolors_disabled, format_onetopic {{/str}}</p>
+    {{/canown}}
+</div>

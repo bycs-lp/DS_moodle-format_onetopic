@@ -174,6 +174,7 @@ export const init = () => {
 
         globalstyles[currenttype] = newstyles;
         $inputtosave.val(JSON.stringify(globalstyles));
+        notifyChange();
         applyStyles();
 
         modal.hide();
@@ -191,6 +192,7 @@ export const init = () => {
         e.preventDefault();
         globalstyles = {};
         $inputtosave.val('');
+        notifyChange();
         $('#onetopic-tabstyles .tabicon span').html('').addClass('hidden');
         applyStyles();
     });
@@ -244,6 +246,29 @@ export const init = () => {
 
     return modalPromise;
 
+};
+
+/**
+ * Notifies listeners, e.g. the course design page, that the styles changed.
+ */
+var notifyChange = function() {
+    $inputtosave[0].dispatchEvent(new Event('change', {bubbles: true}));
+};
+
+/**
+ * Replaces the edited styles, e.g. when another tab is selected on the course design page.
+ *
+ * @param {string} value Styles as JSON, empty for no styles.
+ */
+export const setValue = (value) => {
+    try {
+        globalstyles = value ? JSON.parse(value) || {} : {};
+    } catch (e) {
+        globalstyles = {};
+    }
+    $inputtosave.val(value || '');
+    $('#onetopic-tabstyles .tabicon span').html('').addClass('hidden');
+    applyStyles();
 };
 
 /**

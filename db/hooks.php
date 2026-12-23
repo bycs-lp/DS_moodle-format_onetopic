@@ -31,4 +31,8 @@ $callbacks = [
         'callback' => 'format_onetopic\local\hooks\output\before_http_headers::callback',
         'priority' => 0,
     ],
+    [
+        'hook' => core\hook\navigation\secondary_extend::class,
+        'callback' => 'format_onetopic\local\hooks\navigation\secondary_extend::callback',
+    ],
 ];

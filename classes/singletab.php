@@ -97,6 +97,11 @@ class singletab {
     public $icons = [];
 
     /**
+     * @var string CSS custom properties with the course colours of the tab.
+     */
+    public string $colorvars = '';
+
+    /**
      * @var \format_onetopic\singletab Parent tab.
      */
     public $parenttab = null;

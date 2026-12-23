@@ -86,7 +86,7 @@
     </div>
     {{/hidetabsbar}}
 
-    <div id="tabs-tree-start" class="{{tabsviewclass}} {{#hastopictabs}}hastopictabs{{/hastopictabs}} {{#hassecondrow}}hassecondrow{{/hassecondrow}}">
+    <div id="tabs-tree-start" class="{{tabsviewclass}} {{#hastopictabs}}hastopictabs{{/hastopictabs}} {{#hassecondrow}}hassecondrow{{/hassecondrow}} {{appearanceclasses}}"{{#appearancestyle}} style="{{.}}"{{/appearancestyle}}{{#scenehint}} data-scenehint="{{.}}"{{/scenehint}}>
         {{#cssstyles}}
             <style type="text/css">
                 {{{cssstyles}}}
@@ -113,9 +113,11 @@
             </div>
         {{/hastopictabs}}
 
-        <div class="onetopic-tab-body{{#tabsectionbackground}} onetopic-withsectionbg{{/tabsectionbackground}}"
+        <div class="onetopic-tab-body{{#tabsectionbackground}} onetopic-withsectionbg{{/tabsectionbackground}}{{#innerbody}} onetopic-innerbody{{/innerbody}}"
             {{#activetab}}data-tabid="{{id}}"{{/activetab}}
-            {{#tabsectionbackground}}style="{{tabsectionbackground}}"{{/tabsectionbackground}}>
+            {{#activetabtitle}}data-tabtitle="{{.}}"{{/activetabtitle}}
+            {{#tabsectionbackground}}style="{{tabsectionbackground}}"{{/tabsectionbackground}}
+            {{#innerbody}}style="{{innerbodyvars}}"{{/innerbody}}>
 
             {{#hassecondrow}}
                 {{#secondrow}}

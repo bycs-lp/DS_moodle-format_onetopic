@@ -11,6 +11,28 @@ Download zip package, extract the onetopic folder and upload this folder into co
 * **Powered by:** [BambuCo](https://bambuco.co/)
 * **Documentation:** [En](https://bambuco.co/onetopic-en/) - [Es](https://bambuco.co/onetopic/)
 
+## TAB APPEARANCE IN COURSES
+The site administration defines what teachers can choose (Site administration > Plugins > Course formats > Onetopic format):
+* **Palettes**, one per line: `key|Name|#RRGGBB/#RRGGBB …` (strong/light colour; the light colour is optional and calculated otherwise).
+* **Designs**, one per line: `key|Name|look|palette|large tabs (0/1)|description` – ready-made combinations teachers apply
+  with one click as first step.
+* **Teachers may use own colours** (one colour, own palette), **Teachers choose the look**, **Default look** and **Fonts**.
+* **Looks** (Tab looks (Onetopic)): CSS only, nested automatically in
+  `:is(#tabs-tree-start, .onetopic-preview).onetopic-look-<key>.onetopic-look-<key>.onetopic-look-<key>`
+  (above the course colours, below the styles of a section).
+  No images, external files or markup. Export/import as JSON; `examples/looks.json` contains sample looks.
+
+Teachers design the tabs on the page "Course design" (More menu of the course, link also in the course and section
+settings): a ready-made design, then look, colours (standard, one colour, palette with order, skipped colours and swap),
+large tabs and font. With course colours the tabs are strong, the subtabs medium and the content area light. A click on a tab in the live preview opens it and allows to design it
+individually (tab styles, background, background in the tab colour). Changes take effect after saving. The preview is
+rendered by the server with the same code as the course page. The font colour is chosen automatically (WCAG AA).
+
+Precedence: default tab styles of the site, course colours, look, own styles of a section. Looks use the course colours
+through the custom properties below.
+Hooks for look CSS: per tab `--ot-c`, `--ot-c-text`, `--ot-l`, `--ot-l-text`, `--ot-inner`, `--ot-inner-text`
+(the colours of the open tab are also set on the container).
+
 ## COMING SOON
 * Fix: the topics bar is not refresh when change (move a section in boost sections bar) or delete a section.
 
@@ -106,3 +128,10 @@ Download zip package, extract the onetopic folder and upload this folder into co
 
 ### 2022081602:
 * Compatibility with moodle 4.0
+
+## Design packages
+
+Looks, their images, designs, palettes and tab icons can be exchanged as design package (ZIP) on the page
+"Manage looks". The CSS of a look uses its uploaded images with the placeholder `{{img:file.svg}}`. A look marked as
+scene shows the tabs as objects of a picture; the section opens as a sheet above it. Tab icons are uploaded on the page
+"Manage tab icons". SVG images are cleaned of scripts and external references when they are stored.

@@ -34,33 +34,47 @@ class before_http_headers {
 
         // Don't require styles script if the course format isn't 'onetopic'.
         if ($PAGE->course && isset($COURSE->id) && $COURSE->format == 'onetopic') {
-            // Check if site-wide tab styles are configured, if not, do nothing.
-            if (!get_config('format_onetopic', 'tabstyles')) {
-                return;
+            // Without site-wide tab styles and looks there is nothing to load.
+            $url = self::get_styles_url();
+            if ($url) {
+                $PAGE->requires->css($url);
             }
-
-            $revision = self::get_tabstyles_revision();
-            $PAGE->requires->css(new \core\url('/course/format/onetopic/styles.php', [
-                'revision' => $revision,
-            ]));
+            // The primary school font applies to the course page and the activities of the course.
+            if (!empty(course_get_format($COURSE)->get_course()->tabschoolfont)) {
+                $PAGE->add_body_class('format_onetopic-schoolfont');
+            }
         }
     }
 
     /**
-     * Generates an 8-character hash from the tab styles configuration.
+     * Returns the URL of the site-wide tab styles and looks.
+     *
+     * @return \core\url|null URL including the revision, null if neither tab styles nor looks are configured.
+     */
+    public static function get_styles_url(): ?\core\url {
+        $revision = self::get_tabstyles_revision();
+        if ($revision === '0') {
+            return null;
+        }
+        return new \core\url('/course/format/onetopic/styles.php', ['revision' => $revision]);
+    }
+
+    /**
+     * Generates an 8-character hash from the tab styles and looks configuration.
      * When styles change, the hash changes, creating a new URL that
      * busts the cache.
      *
      * @return string
      */
     public static function get_tabstyles_revision(): string {
-        $tabstyles = get_config('format_onetopic', 'tabstyles');
+        $source = get_config('format_onetopic', 'tabstyles') . get_config('format_onetopic', 'looks') .
+            get_config('format_onetopic', 'imagesrevision');
 
-        if (empty($tabstyles)) {
+        if ($source === '') {
             return '0';
         }
 
         // Use first 8 chars of md5 hash as revision.
-        return substr(md5($tabstyles), 0, 8);
+        return substr(md5($source), 0, 8);
     }
 }

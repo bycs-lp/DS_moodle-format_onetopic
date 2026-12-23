@@ -104,6 +104,9 @@ class format_onetopic extends core_courseformat\base {
     /** @var string Subsection display mode: collapsible */
     const SUBSECTIONSDISPLAY_COLLAPSIBLE = 'collapsible';
 
+    /** @var string[] Section options edited on the course design page instead of the section form. */
+    public const DESIGN_SECTION_OPTIONS = ['tabsectionbackground', 'tabstyles'];
+
     /** @var bool If the class was previously instanced, in one execution cycle */
     private static $loaded = false;
 
@@ -642,6 +645,7 @@ class format_onetopic extends core_courseformat\base {
                     'type' => PARAM_INT,
                 ],
             ];
+            $courseformatoptions += \core\di::get(\format_onetopic\local\appearance_editor::class)->get_course_options();
         }
 
         if ($foreditform && !isset($courseformatoptions['coursedisplay']['label'])) {
@@ -752,6 +756,7 @@ class format_onetopic extends core_courseformat\base {
                     ],
                 ],
             ];
+            $courseformatoptionsedit += \core\di::get(\format_onetopic\local\appearance_editor::class)->get_course_options_edit();
             $courseformatoptions = array_merge_recursive($courseformatoptions, $courseformatoptionsedit);
         }
 
@@ -768,7 +773,7 @@ class format_onetopic extends core_courseformat\base {
      * @return array array of references to the added form elements.
      */
     public function create_edit_form_elements(&$mform, $forsection = false) {
-        global $COURSE, $CFG;
+        global $COURSE;
         $elements = parent::create_edit_form_elements($mform, $forsection);
 
         if (!$forsection && (empty($COURSE->id) || $COURSE->id == SITEID)) {
@@ -780,37 +785,32 @@ class format_onetopic extends core_courseformat\base {
             array_unshift($elements, $element);
         }
 
-        if ($forsection) {
-            $onetopicconfig = get_config('format_onetopic');
-            $existtabsectionbackground = $mform->elementExists('tabsectionbackground');
-
-            if ($onetopicconfig->enablecustomstyles && $existtabsectionbackground) {
-                $mform->removeElement('tabsectionbackground');
-                MoodleQuickForm::registerElementType(
-                    'tabsectionbackground',
-                    $CFG->dirroot . '/course/format/onetopic/classes/local/formelement_background.php',
-                    'format_onetopic_background_form_element'
-                );
-                $element = $mform->addElement(
-                    'tabsectionbackground',
-                    'tabsectionbackground',
-                    get_string('tabsectionbackground', 'format_onetopic')
-                );
-
-                $elements[] = $element;
-
-                if (empty($onetopicconfig->useoldstylescontrol)) {
-                    $mform->removeElement('tabstyles');
-                    MoodleQuickForm::registerElementType(
-                        'tabstyles',
-                        $CFG->dirroot . '/course/format/onetopic/classes/local/formelement_tabstyles.php',
-                        'format_onetopic_tabstyles_form_element'
-                    );
-                    $element = $mform->addElement('tabstyles', 'tabstyles', get_string('tabstyles', 'format_onetopic'));
-
-                    $elements[] = $element;
+        if (!$forsection) {
+            $course = $this->courseid ? $this->get_course() : (object)['id' => 0];
+            $elements = \core\di::get(\format_onetopic\local\appearance_editor::class)
+                ->replace_form_elements($mform, $elements, $course);
+        } else {
+            // The styles of a tab are edited on the course design page.
+            $elements = array_values(array_filter(
+                $elements,
+                static fn($element): bool => !in_array($element->getName(), self::DESIGN_SECTION_OPTIONS, true)
+            ));
+            foreach (self::DESIGN_SECTION_OPTIONS as $name) {
+                if ($mform->elementExists($name)) {
+                    $mform->removeElement($name);
                 }
             }
+        }
+
+        $candesign = $this->courseid && has_capability('moodle/course:update', \core\context\course::instance($this->courseid));
+        if ($forsection && $candesign) {
+            $url = new \core\url('/course/format/onetopic/design.php', ['id' => $this->courseid]);
+            $elements[] = $mform->addElement(
+                'static',
+                'tabappearancelink',
+                get_string('tabappearance', 'format_onetopic'),
+                get_string('coursedesign_sectioninfo', 'format_onetopic', $url->out())
+            );
         }
 
         return $elements;
@@ -988,16 +988,16 @@ class format_onetopic extends core_courseformat\base {
                     'help_component' => 'format_onetopic',
                 ];
 
-                if ($onetopicconfig->enablecustomstyles) {
-                    $sectionformatoptionsedit['tabsectionbackground'] = [
-                        'default' => '',
-                        'type' => PARAM_RAW,
-                        'label' => new lang_string('tabsectionbackground', 'format_onetopic'),
-                        'element_type' => 'text',
-                        'help' => 'tabsectionbackground',
-                        'help_component' => 'format_onetopic',
-                    ];
+                // Tab styles, background and tab colour of a section are edited on the course design page. They are
+                // defined here for the validation of the options and removed from the section form.
+                foreach (self::DESIGN_SECTION_OPTIONS as $name) {
+                    if (isset($sectionformatoptions[$name])) {
+                        $hidden = ['label' => '', 'element_type' => 'hidden'];
+                        $sectionformatoptionsedit[$name] = $sectionformatoptions[$name] + $hidden;
+                    }
+                }
 
+                if ($onetopicconfig->enablecustomstyles) {
                     if ($onetopicconfig->useoldstylescontrol) {
                         $sectionformatoptionsedit['fontcolor'] = [
                             'default' => '',
@@ -1020,15 +1020,6 @@ class format_onetopic extends core_courseformat\base {
                             'type' => PARAM_RAW,
                             'label' => new lang_string('cssstyles', 'format_onetopic'),
                             'help' => 'cssstyles',
-                            'help_component' => 'format_onetopic',
-                        ];
-                    } else {
-                        $sectionformatoptionsedit['tabstyles'] = [
-                            'default' => '',
-                            'type' => PARAM_RAW,
-                            'label' => new lang_string('cssstyles', 'format_onetopic'),
-                            'element_type' => 'textarea',
-                            'help' => 'tabstyles',
                             'help_component' => 'format_onetopic',
                         ];
                     }
@@ -1307,4 +1298,53 @@ function format_onetopic_inplace_editable($itemtype, $itemid, $newvalue) {
         );
         return course_get_format($section->course)->inplace_editable_update_section_name($section, $itemtype, $newvalue);
     }
+}
+
+/**
+ * Fragment callback: renders the preview of the course design page.
+ *
+ * The Fragment API requires a lib.php callback, the logic lives in {@see \format_onetopic\local\course_design}.
+ *
+ * @param array $args Fragment arguments: 'context', the JSON encoded unsaved values in 'options' and 'sections',
+ *                    and the ID of the opened section in 'sectionid'.
+ * @return string HTML of the preview.
+ */
+function format_onetopic_output_fragment_design_preview(array $args): string {
+    return \core\di::get(\format_onetopic\local\course_design::class)->render_preview(
+        $args['context'],
+        (string)($args['options'] ?? ''),
+        (string)($args['sections'] ?? ''),
+        (int)($args['sectionid'] ?? 0)
+    );
+}
+
+/**
+ * Serves the images uploaded by the administration: pictures of the looks and icons for the tabs.
+ *
+ * The images are part of the design of all courses (like theme images), so they are served without login.
+ *
+ * @param stdClass $course Course, the site for the system context.
+ * @param stdClass|null $cm Course module, not used.
+ * @param context $context Context of the file, only the system context is used.
+ * @param string $filearea File area.
+ * @param array $args Item ID, revision, path and file name.
+ * @param bool $forcedownload Whether the file is downloaded.
+ * @param array $options Additional options for sending the file.
+ * @return bool False if the file does not exist.
+ */
+function format_onetopic_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    $areas = [\format_onetopic\local\look_images::LOOK_AREA, \format_onetopic\local\look_images::ICON_AREA];
+    if ($context->contextlevel != CONTEXT_SYSTEM || !in_array($filearea, $areas, true) || count($args) < 3) {
+        return false;
+    }
+    $itemid = (int)array_shift($args);
+    // The revision only changes the URL when an image is replaced.
+    array_shift($args);
+    $filename = array_pop($args);
+    $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
+    $file = get_file_storage()->get_file($context->id, 'format_onetopic', $filearea, $itemid, $filepath, $filename);
+    if (!$file) {
+        return false;
+    }
+    send_stored_file($file, YEARSECS, 0, false, $options);
 }

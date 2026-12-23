@@ -131,6 +131,9 @@ if (!empty($tabstyles)) {
     }
 }
 
+// The CSS of the looks is validated when it is saved and is scoped to the look classes.
+$csstabstyles .= "\n" . \core\di::get(\format_onetopic\local\appearance_settings::class)->get_looks_css();
+
 $csstabstyles = trim($csstabstyles);
 $etag = md5($csstabstyles . $revision);
 

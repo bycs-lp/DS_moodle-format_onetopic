@@ -29,13 +29,14 @@
             }],
             "title": "Moodle.org",
             "text": "Moodle community",
-            "styles": "color: #ff00ff"
+            "styles": "color: #ff00ff",
+            "colorvars": "--ot-c: #3D8FD9; --ot-c-text: #FFFFFF;"
         }]
     }
 }}
 <ul class="nav nav-tabs format_onetopic-subtabs">
   {{#secondrow}}
-    <li class="nav-item {{specialclass}}" {{#id}}id="onetabid-{{.}}"{{/id}}>
+    <li class="nav-item {{specialclass}}" {{#id}}id="onetabid-{{.}}"{{/id}}{{#colorvars}} data-otc style="{{colorvars}}"{{/colorvars}}>
       <a class="nav-link{{#active}} active{{/active}}{{#inactive}} disabled{{/inactive}}" {{#link}}href="{{{link}}}"{{/link}} title="{{title}}" style="{{styles}}">
         <span class="tabicon {{^icons}}hidden{{/icons}}">
           {{#icons}}

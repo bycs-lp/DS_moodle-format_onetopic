@@ -71,7 +71,8 @@ export const init = (controlid) => {
                 val += ' ' + newcolor;
             }
             $controlinput.val(val);
-            $controlinput.css('background', val);
+            // Notify listeners such as the course design preview.
+            $controlinput.trigger('change');
             modal.hide();
         });
     };

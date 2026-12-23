@@ -732,3 +732,1175 @@
         background-color: var(--secondary, #6c757d);
     }
 }
+
+
+/* ===== Course page: course-wide tab appearance ===== */
+
+/* A small gap between the tabs, also when the tabs wrap or are vertical. */
+:is(#tabs-tree-start, .onetopic-preview) .format_onetopic-tabs {
+    gap: 4px;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).verticaltabs > .tabs-wrapper .format_onetopic-tabs > .nav-item {
+    margin-bottom: 4px;
+}
+
+/* Course-wide tab appearance: course colours, large tabs and font. The colours come from CSS custom properties per tab.
+   Precedence: site tab styles < course colours < looks < styles of a section. The :where() parts keep the specificity
+   of these rules just above the site tab styles, so the CSS of a look (see appearance_settings) can override them. */
+:is(#tabs-tree-start, .onetopic-preview).onetopic-colored .nav-item:where([data-otc]) > a.nav-link {
+    background-color: var(--ot-l);
+    border-color: var(--ot-l);
+    border-radius: 0.75rem 0.75rem 0 0;
+    color: var(--ot-l-text);
+    font-weight: 500;
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-colored .nav-item:where([data-otc]) > a.nav-link:where(:hover, :focus) {
+    background-color: var(--ot-m);
+    border-color: var(--ot-m);
+    color: var(--ot-m-text);
+}
+
+/* The light content area also shows behind the subtabs of vertical tabs. */
+:is(#tabs-tree-start, .onetopic-preview):is(.onetopic-inner, .onetopic-frame).verticaltabs .onetopic-tab-body .format_onetopic-tabs {
+    background-color: transparent;
+    outline: 0;
+}
+
+/* 60-30-10: tabs in a light tone, only the open tab in its strong colour, subtabs as quiet outlines. */
+:is(#tabs-tree-start, .onetopic-preview).onetopic-sublight .nav-item:where(.subtopic[data-otc]) > a.nav-link:where(:not(.active)) {
+    background-color: #fff;
+    border: 1px solid var(--ot-m);
+    border-radius: 999px;
+    color: #1d2125;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-colored .nav-item:where([data-otc]) > a.nav-link.active {
+    background-color: var(--ot-c) !important;
+    border-color: var(--ot-c) !important;
+    color: var(--ot-c-text) !important;
+    font-weight: 600;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-colored .nav-item:where(.subtopic[data-otc]) > a.nav-link.active {
+    border-radius: 999px;
+    box-shadow: none !important;
+}
+
+/* Frame: the content area stays white with a fine frame and an accent line in the colour of the open tab. */
+.format-onetopic .onetopic-frame .onetopic-tab-body.onetopic-innerbody {
+    border: 1px solid var(--ot-m);
+    border-top: 3px solid var(--ot-c);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.format-onetopic .onetopic-tab-body.onetopic-innerbody {
+    background-color: var(--ot-inner);
+    color: var(--ot-inner-text);
+    border-radius: 0 0.75rem 0.75rem 0.75rem;
+    padding: 0.75rem 1rem 1rem;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-large .format_onetopic-tabs .nav-link {
+    font-size: 1.2rem;
+    padding: 0.7rem 1.3rem;
+}
+
+/* Subtabs are always a little smaller than main tabs. */
+:is(#tabs-tree-start, .onetopic-preview).onetopic-large .onetopic-tab-body .format_onetopic-tabs .nav-link,
+:is(#tabs-tree-start, .onetopic-preview).onetopic-large .format_onetopic-subtabs .nav-link {
+    font-size: 0.96rem;
+    padding: 0.5rem 1rem;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-font .format_onetopic-tabs .nav-link {
+    font-family: var(--ot-font);
+}
+
+/* Course-wide tab settings of the design page. The repeated classes let them win over the CSS of a look. */
+:is(#tabs-tree-start, .onetopic-preview).onetopic-xlarge.onetopic-xlarge.onetopic-xlarge.onetopic-xlarge .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    font-size: 1.45rem;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-xlarge.onetopic-xlarge.onetopic-xlarge.onetopic-xlarge :is(.onetopic-tab-body, .format_onetopic-subtabs) .nav-item > a.nav-link.nav-link {
+    font-size: 1.1rem;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-bold.onetopic-bold.onetopic-bold.onetopic-bold .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    font-weight: 700 !important;
+}
+
+.format_onetopic-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background-color: var(--white, #fff);
+    border: 1px solid #c9cdd2;
+    border-radius: 12px;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.format_onetopic-devicebtns .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+}
+
+.format_onetopic-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #dee2e6;
+}
+
+.format_onetopic-step > h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.format_onetopic-step > h3 small {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #5a646c;
+}
+
+/* Uploaded icons are pictures, they are shown a little larger than the line icons. */
+.format-onetopic .tabicon img.icon[src*="/tabicons/"] {
+    width: 1.4em;
+    height: 1.4em;
+    vertical-align: -0.35em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #tabs-tree-start.onetopic-scene-open > .onetopic-tab-body {
+        animation: none;
+    }
+}
+
+/* Keyboard users see which tab, book, drawer or station has the focus. */
+:is(#tabs-tree-start, .onetopic-preview) .format_onetopic-tabs .nav-item > a.nav-link:focus-visible {
+    outline: 3px solid #0f6cbf !important;
+    outline-offset: 3px;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-border.onetopic-border.onetopic-border.onetopic-border:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-color: var(--ot-c, #8a9096) !important;
+    border-style: solid !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-border-none.onetopic-border-none.onetopic-border-none.onetopic-border-none:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-width: 0 !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-border-thin.onetopic-border-thin.onetopic-border-thin.onetopic-border-thin:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-width: 1px !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-border-thick.onetopic-border-thick.onetopic-border-thick.onetopic-border-thick:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-width: 3px !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-borderstyle-dashed.onetopic-borderstyle-dashed.onetopic-borderstyle-dashed.onetopic-borderstyle-dashed:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-style: dashed !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-borderstyle-dotted.onetopic-borderstyle-dotted.onetopic-borderstyle-dotted.onetopic-borderstyle-dotted:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-style: dotted !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-radius-square.onetopic-radius-square.onetopic-radius-square.onetopic-radius-square:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-radius: 0 !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-radius-soft.onetopic-radius-soft.onetopic-radius-soft.onetopic-radius-soft:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-radius: 10px !important;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-radius-round.onetopic-radius-round.onetopic-radius-round.onetopic-radius-round:not(.onetopic-scene) .format_onetopic-tabs .nav-item > a.nav-link.nav-link {
+    border-radius: 999px !important;
+}
+
+/* ===== Course page: scenes ===== */
+
+/* Scenes: the tabs are objects of a picture. On the course page the open section is a sheet above the picture
+   (see amd/src/scene.js), without JavaScript and in the preview it is shown below the picture. */
+#tabs-tree-start.onetopic-scene-ready:not(.onetopic-scene-open) > :is(.onetopic-tab-body, .format_onetopic-scenebackdrop) {
+    display: none !important;
+}
+
+#tabs-tree-start.onetopic-scene-open > .format_onetopic-scenebackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1049;
+    background-color: rgba(15, 23, 42, 0.45);
+}
+
+#tabs-tree-start.onetopic-scene-open > .onetopic-tab-body {
+    display: block !important;
+    position: fixed;
+    top: 6vh;
+    bottom: 6vh;
+    left: 50%;
+    z-index: 1050;
+    width: min(92vw, 1100px);
+    margin: 0 !important;
+    padding: 1.25rem 1.5rem;
+    overflow: auto;
+    background-color: var(--ot-inner, #fff);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    transform: translateX(-50%);
+    animation: format_onetopic-sheet 0.2s ease-out;
+}
+
+@keyframes format_onetopic-sheet {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+    }
+}
+
+body.format_onetopic-sceneopen {
+    overflow: hidden;
+}
+
+.format_onetopic-sheethead {
+    position: sticky;
+    top: -1.25rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: -1.25rem -1.5rem 1rem;
+    padding: 1rem 1.5rem;
+    background-color: var(--ot-inner, #fff);
+    border-bottom: 4px solid var(--ot-c, #dee2e6);
+}
+
+.format_onetopic-sheethead h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.6rem;
+}
+
+.format_onetopic-sceneclose {
+    padding: 0.75rem;
+    background-color: #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    opacity: 1;
+}
+
+:is(#tabs-tree-start, .onetopic-preview).onetopic-scene > .onetopic-tab-body {
+    margin-top: 1rem;
+}
+
+/* The sheet gets the focus when it opens, its own frame shows the focus. */
+#tabs-tree-start.onetopic-scene-open > .onetopic-tab-body:focus {
+    outline: 0;
+}
+
+/* Hint in a scene that tells learners what to do. */
+.format_onetopic-scenehint {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
+    width: fit-content;
+    margin: 0 0 0.5rem;
+    padding: 0.35rem 0.9rem;
+    font-weight: 600;
+    background-color: #fff;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+#tabs-tree-start.onetopic-scene-open > .format_onetopic-scenehint {
+    visibility: hidden;
+}
+
+/* ===== Course design page ===== */
+
+/* Primary school font: tabs, and on course pages also the content (body class set by before_http_headers). */
+:is(#tabs-tree-start, .onetopic-preview).onetopic-schoolfont .format_onetopic-tabs .nav-link,
+:is(#tabs-tree-start, .onetopic-preview).onetopic-schoolfont .onetopic-tab-body,
+body.format_onetopic-schoolfont #region-main,
+body.format_onetopic-schoolfont #region-main :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6),
+.format_onetopic-schoolfontsample {
+    font-family: "ByDS Lesen round", "ByDS Lesen", sans-serif;
+}
+
+/* Course design page: preview on the left (60 %), settings on the right (40 %). */
+.format_onetopic-design {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.format_onetopic-designpreview {
+    /* The column is as high as the settings, so the preview can stay in view while scrolling. */
+    align-self: stretch;
+}
+
+.format_onetopic-designpanel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.format_onetopic-designpanel .accordion-button {
+    gap: 0.5rem;
+    font-size: 1.05rem;
+}
+
+.format_onetopic-strips {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.format_onetopic-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.format_onetopic-stripname {
+    min-width: 6rem;
+    font-size: 0.9rem;
+}
+
+.format_onetopic-stripcolors {
+    display: flex;
+    flex: 1;
+    height: 1.25rem;
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+.format_onetopic-stripcolors > span {
+    flex: 1;
+}
+
+.format_onetopic-stripcolors > .empty {
+    flex: none;
+    width: 1.5rem;
+    text-align: center;
+    border: 1px dashed #8a9096;
+    border-radius: 4px;
+}
+
+.format_onetopic-swatch.light {
+    cursor: default;
+}
+
+.format_onetopic-swatch.light:hover {
+    transform: none;
+}
+
+@media (max-width: 991.98px) {
+    .format_onetopic-design {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .format_onetopic-stick {
+        position: static;
+        max-height: none;
+    }
+}
+
+.format_onetopic-design [hidden] {
+    display: none !important;
+}
+
+.format_onetopic-stick {
+    position: sticky;
+    top: 6rem;
+    /* The save bar at the bottom of the window stays free. */
+    max-height: calc(100vh - 12rem);
+    overflow: auto;
+    z-index: 20;
+    padding: 0.75rem;
+    background-color: var(--white, #fff);
+    border: 1px solid #c9cdd2;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.format_onetopic-devices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.format_onetopic-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    overflow: hidden;
+    border: 1px solid #8f959e;
+    border-radius: 10px;
+}
+
+.format_onetopic-seg label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 6px 14px;
+    background-color: var(--white, #fff);
+    border-left: 1px solid #8f959e;
+    cursor: pointer;
+}
+
+.format_onetopic-seg label:first-child {
+    border-left: 0;
+}
+
+.format_onetopic-seg label:hover {
+    background-color: #f4f5f7;
+}
+
+.format_onetopic-seg label.on {
+    font-weight: 600;
+    color: #fff;
+    background-color: #0f6cbf;
+}
+
+.format_onetopic-seg label:focus-within {
+    outline: 3px solid #0f6cbf;
+    outline-offset: 2px;
+}
+
+.format_onetopic-seg.sm label {
+    padding: 3px 10px;
+    font-size: 0.875rem;
+}
+
+.format_onetopic-designpanel .format_onetopic-seg.sm,
+.format_onetopic-devices .format_onetopic-seg {
+    display: inline-flex;
+}
+
+.format_onetopic-seg input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.format_onetopic-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+}
+
+.format_onetopic-group small {
+    font-weight: 400;
+}
+
+.format_onetopic-stepn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+    background-color: #1d3a6b;
+    border-radius: 50%;
+}
+
+.format_onetopic-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #fff6e0;
+    border: 1px solid #e6c77a;
+    border-radius: 10px;
+}
+
+.format_onetopic-nowis {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    color: #3b434a;
+}
+
+.format_onetopic-design .format_onetopic-previewframe {
+    margin: 0 auto;
+    max-width: 100%;
+    overflow: auto;
+    transition: max-width 0.25s;
+}
+
+.format_onetopic-design .format_onetopic-previewframe[data-device="tablet"] {
+    max-width: 820px;
+    padding: 10px;
+    border: 10px solid #1d2125;
+    border-radius: 22px;
+}
+
+.format_onetopic-design .format_onetopic-previewframe[data-device="phone"] {
+    max-width: 390px;
+    padding: 8px;
+    border: 10px solid #1d2125;
+    border-radius: 30px;
+}
+
+.format_onetopic-design .format_onetopic-previewframe .onetopic-tab-body {
+    min-height: 5rem;
+}
+
+.format_onetopic-design .format_onetopic-previewframe .nav-link {
+    cursor: pointer;
+}
+
+.format_onetopic-lookcards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.format_onetopic-lookcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.5rem;
+    background-color: var(--white, #fff);
+    border: 2px solid #e4e5ea;
+    border-radius: 12px;
+}
+
+.format_onetopic-lookcard:hover {
+    border-color: #1d2125;
+}
+
+.format_onetopic-lookcard:has(> [aria-pressed="true"]) {
+    background-color: #f1f6fd;
+    border-color: #0f6cbf;
+    box-shadow: 0 0 0 2px #0f6cbf;
+}
+
+/* A check mark shows the selected card, not only its colour. */
+.format_onetopic-lookcard:has(> [aria-pressed="true"])::after {
+    content: "\2713";
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    font-weight: 700;
+    color: #fff;
+    background-color: #0f6cbf;
+    border: 2px solid #fff;
+    border-radius: 50%;
+}
+
+.format_onetopic-thumb {
+    height: 110px;
+    overflow: hidden;
+    padding: 6px;
+    background-color: var(--white, #fff);
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+.format_onetopic-thumb .onetopic-preview {
+    zoom: 0.5;
+}
+
+.format_onetopic-thumb .format_onetopic-tabs {
+    flex-wrap: nowrap;
+}
+
+.format_onetopic-thumb .format_onetopic-samplecontent {
+    height: 3rem;
+    margin: 0.5rem;
+    background: repeating-linear-gradient(transparent 0 0.6rem, rgba(0, 0, 0, 0.12) 0.6rem 0.75rem);
+}
+
+.format_onetopic-sampletab .nav-link {
+    font-style: italic;
+}
+
+.format_onetopic-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: #4b545c;
+}
+
+.format_onetopic-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.format_onetopic-palettecard {
+    padding: 0.75rem;
+    background-color: var(--white, #fff);
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+}
+
+.format_onetopic-palettecard.dimmed {
+    opacity: 0.8;
+}
+
+.format_onetopic-palettecard h4 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.format_onetopic-swrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.format_onetopic-swatch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-weight: 600;
+    border: 2px solid #e4e5ea;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.format_onetopic-swatch:hover {
+    transform: scale(1.07);
+}
+
+.format_onetopic-swatch.sm {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+    cursor: default;
+}
+
+.format_onetopic-swatch.selected {
+    border: 3px solid #8a6a1f;
+}
+
+.format_onetopic-swatch.selected::after {
+    content: "✓";
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    color: #fff;
+    background-color: #8a6a1f;
+    border-radius: 50%;
+}
+
+.format_onetopic-swatch.skipped {
+    opacity: 0.55;
+}
+
+.format_onetopic-swatch.skipped::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -2px;
+    left: -2px;
+    height: 3px;
+    background-color: #1d2125;
+    border-radius: 2px;
+    transform: rotate(-45deg);
+}
+
+.format_onetopic-swatch.moving {
+    outline: 3px solid #1d2125;
+    outline-offset: 2px;
+}
+
+.format_onetopic-swatch[draggable="true"] {
+    cursor: grab;
+}
+
+.format_onetopic-swatch.dragging {
+    opacity: 0.3;
+}
+
+.format_onetopic-swatch.empty {
+    font-size: 1.3rem;
+    color: #8a9096;
+    background-color: var(--white, #fff);
+    border-style: dashed;
+}
+
+.format_onetopic-swatch input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .format_onetopic-lookcards {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.format_onetopic-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.format_onetopic-rowlabel {
+    min-width: 5.5rem;
+}
+
+.format_onetopic-schoolfontbtn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    text-align: start;
+}
+
+.format_onetopic-schoolfontsample {
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.format_onetopic-icongrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 4px;
+    align-content: start;
+    max-height: 190px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+.format_onetopic-icongrid .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.format_onetopic-icongrid :is(img, svg),
+.format_onetopic-iconcurrent :is(img, svg) {
+    width: 20px;
+    height: 20px;
+}
+
+.format_onetopic-icongrid .btn[aria-pressed="true"] {
+    color: #0f6cbf;
+    background-color: #e7f1fb;
+    box-shadow: inset 0 0 0 2px #0f6cbf;
+}
+
+.format_onetopic-icongrid .icon,
+.format_onetopic-iconcurrent .icon {
+    font-size: 18px;
+    margin: 0;
+}
+
+.format_onetopic-iconcurrent:empty {
+    display: none;
+}
+
+.format_onetopic-design input.btn-check {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip: rect(0, 0, 0, 0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.format_onetopic-adjust {
+    margin-top: 0.5rem;
+}
+
+.format_onetopic-adjust > summary {
+    font-weight: 600;
+    color: #0f6cbf;
+    cursor: pointer;
+}
+
+.format_onetopic-designchoice {
+    padding: 0 1.25rem 1rem;
+    background-color: var(--white, #fff);
+    border-bottom: 1px solid #dee2e6;
+}
+
+.format_onetopic-cattabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 0.5rem;
+    padding: 4px;
+    background-color: #eef1f4;
+    border-radius: 12px;
+}
+
+.format_onetopic-cattab {
+    flex: 1 1 0;
+    padding: 0.45rem 0.5rem;
+    font-weight: 600;
+    color: #1d2125;
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+}
+
+.format_onetopic-cattab:hover {
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+.format_onetopic-cattab[aria-selected="true"] {
+    color: #fff;
+    background-color: #0f6cbf;
+}
+
+.format_onetopic-cattab:focus-visible {
+    outline: 3px solid #0f6cbf;
+    outline-offset: 2px;
+}
+
+/* Three small cards per row, so a whole group is visible at once. */
+.format_onetopic-lookcards.format_onetopic-lookcards-small {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.format_onetopic-lookcards-small .format_onetopic-lookcard {
+    padding: 0.35rem;
+}
+
+.format_onetopic-lookcards-small .format_onetopic-thumb {
+    height: 78px;
+    padding: 4px;
+}
+
+.format_onetopic-lookcards-small .format_onetopic-thumb .onetopic-preview {
+    zoom: 0.36;
+}
+
+.format_onetopic-lookcards-small .btn-link {
+    font-size: 0.9rem;
+    line-height: 1.2;
+}
+
+.format_onetopic-lookcards-small small {
+    font-size: 0.75rem;
+    line-height: 1.25;
+}
+
+.format_onetopic-quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.format_onetopic-quick .format_onetopic-schoolfontsample {
+    font-size: 1.1rem;
+}
+
+.format_onetopic-palgroup {
+    margin: 0.75rem 0 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #5a646c;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* Palettes as small cards, two per row: the colours first, the name below. */
+.format_onetopic-palgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.format_onetopic-palcard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.5rem;
+    text-align: start;
+    background-color: var(--white, #fff);
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.format_onetopic-palcard:hover {
+    border-color: #0f6cbf;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.format_onetopic-palcard:focus-visible {
+    outline: 3px solid #0f6cbf;
+    outline-offset: 2px;
+}
+
+.format_onetopic-palcard .format_onetopic-stripcolors {
+    flex: none;
+    width: 100%;
+    height: 1.6rem;
+    border-radius: 6px;
+}
+
+.format_onetopic-palcard .format_onetopic-stripcolors > .empty {
+    width: 100%;
+    line-height: 1.5rem;
+}
+
+.format_onetopic-palcard .format_onetopic-stripname {
+    min-width: 0;
+    font-weight: 600;
+}
+
+/* All choices of a control stay in one row. */
+.format_onetopic-designpanel .format_onetopic-seg {
+    display: flex;
+    flex-wrap: nowrap;
+}
+
+.format_onetopic-designpanel .format_onetopic-seg label {
+    flex: 1 1 auto;
+    justify-content: center;
+    border-bottom: 1px solid #8f959e;
+    margin-bottom: -1px;
+    padding: 6px 8px;
+    white-space: nowrap;
+}
+
+.format_onetopic-designtoggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+}
+
+.format_onetopic-designchoice > .format_onetopic-group {
+    margin: 0 -1.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+/* While the designs are closed, the header offers to change the design. */
+.format_onetopic-designchange {
+    display: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0f6cbf;
+}
+
+.format_onetopic-designtoggle[aria-expanded="false"] .format_onetopic-designchange {
+    display: inline;
+}
+
+/* Key setting above the preview: tabs on top or on the left, with a small drawing of each arrangement. */
+.format_onetopic-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.format_onetopic-layout .format_onetopic-seg label {
+    padding: 6px 12px;
+    font-weight: 600;
+}
+
+.format_onetopic-layouticon {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    min-width: 22px;
+    width: 22px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+}
+
+.format_onetopic-layouticon.top {
+    background: linear-gradient(currentColor, currentColor) 0 0 / 100% 4px no-repeat;
+}
+
+.format_onetopic-layouticon.left {
+    background: linear-gradient(currentColor, currentColor) 0 0 / 6px 100% no-repeat;
+}
+
+.format_onetopic-layout input:disabled + .format_onetopic-layouticon,
+.format_onetopic-layout label:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.format_onetopic-resetbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+}
+
+
+/* ===== Administration ===== */
+
+/* Administration of the looks. */
+.format_onetopic-looksadmin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.format_onetopic-looksadmin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.format_onetopic-looksadmin-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 0.6rem 1rem;
+    background-color: #f1f6fd;
+    border-radius: 10px;
+}
+
+.format_onetopic-looksadmin-links a {
+    font-weight: 600;
+}
+
+.format_onetopic-looksadmin-empty {
+    padding: 2rem;
+    text-align: center;
+    background-color: #f8f9fa;
+    border: 1px dashed #c9cdd2;
+    border-radius: 12px;
+}
+
+.format_onetopic-looksadmin-group {
+    margin-bottom: 2rem;
+}
+
+.format_onetopic-looksadmin-group h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+}
+
+.format_onetopic-looksadmin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.format_onetopic-looksadmin-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.format_onetopic-looksadmin-card.inactive {
+    opacity: 0.6;
+}
+
+.format_onetopic-looksadmin-card .format_onetopic-thumb {
+    height: 140px;
+    border-radius: 0;
+    background-color: #f8f9fa;
+}
+
+.format_onetopic-looksadmin-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 1rem 0.5rem;
+}
+
+.format_onetopic-looksadmin-body h4 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.format_onetopic-looksadmin-cardactions {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem 0.9rem;
+}
+
+.format_onetopic-looksadmin-cardactions .icon {
+    margin: 0;
+}

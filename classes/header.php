@@ -26,6 +26,8 @@ namespace format_onetopic;
 
 use core_courseformat\output\local\content as content_base;
 use course_modinfo;
+use format_onetopic\local\appearance;
+use format_onetopic\local\appearance_settings;
 
 /**
  * Class used to render the header content in each course page.
@@ -42,12 +44,176 @@ class header implements \core\output\renderable, \core\output\templatable {
     private $format;
 
     /**
+     * @var appearance|null Course-wide tab appearance, loaded on first use.
+     */
+    private ?appearance $appearance = null;
+
+    /**
+     * @var array Unsaved section format options of the design preview, keyed by section ID.
+     */
+    private array $sectionoverrides = [];
+
+    /**
+     * @var int|null Section opened in the design preview, null on the course page.
+     */
+    private ?int $previewsection = null;
+
+    /**
+     * @var int|null Unsaved tabs view of the design preview, null on the course page.
+     */
+    private ?int $previewtabsview = null;
+
+    /**
      * Constructor.
      *
      * @param \format_onetopic $format Course format instance.
      */
     public function __construct(\format_onetopic $format) {
         $this->format = $format;
+    }
+
+    /**
+     * Creates a header for the preview on the course design page, using unsaved values.
+     *
+     * @param \format_onetopic $format Course format instance.
+     * @param appearance $appearance Unsaved course-wide appearance.
+     * @param array $sectionoverrides Unsaved section format options, keyed by section ID.
+     * @param int $section Number of the section opened in the preview.
+     * @param int $tabsview Unsaved tabs view, one of the TABSVIEW_* constants of the course format.
+     * @return self
+     */
+    public static function for_preview(
+        \format_onetopic $format,
+        appearance $appearance,
+        array $sectionoverrides,
+        int $section,
+        int $tabsview
+    ): self {
+        $header = new self($format);
+        $header->appearance = $appearance;
+        $header->sectionoverrides = $sectionoverrides;
+        $header->previewsection = $section;
+        $header->previewtabsview = $tabsview;
+        return $header;
+    }
+
+    /**
+     * Returns the tabs view to use, see {@see appearance::effective_tabsview()}.
+     *
+     * @return int One of the TABSVIEW_* constants of the course format.
+     */
+    private function get_tabsview(): int {
+        $tabsview = $this->previewtabsview ?? (int)$this->format->get_course()->tabsview;
+        return $this->get_appearance()->effective_tabsview($tabsview);
+    }
+
+    /**
+     * Exports the tabs for the preview on the course design page.
+     *
+     * @param \core\output\renderer_base $output Renderer.
+     * @return array Template data for format_onetopic/design_preview.
+     */
+    public function export_preview(\core\output\renderer_base $output): array {
+        $course = $this->format->get_course();
+        $tabs = $this->get_tabs($this->format->get_modinfo(), $output);
+        $activetab = $tabs->get_active();
+        if ($activetab && !$activetab->has_childs()) {
+            $this->add_sample_subtabs($activetab);
+        }
+        $verticalall = $this->get_tabsview() == \format_onetopic::TABSVIEW_VERTICALALL;
+        $secondrow = $tabs->get_secondlist();
+
+        $sectionoptions = [];
+        if ($activetab) {
+            $sectionoptions = array_merge(
+                $this->format->get_format_options($activetab->section),
+                $this->sectionoverrides[$activetab->id] ?? []
+            );
+        }
+        $background = clean_param((string)($sectionoptions['tabsectionbackground'] ?? ''), PARAM_NOTAGS);
+        $appearance = $this->get_appearance();
+        $innerbody = $activetab && $activetab->colorvars !== '' && $background === '';
+
+        return [
+            'tabsviewclass' => self::get_tabsview_class($this->get_tabsview()),
+            'appearanceclasses' => $appearance->get_container_classes(),
+            'appearancestyle' => $appearance->get_container_style() . ($activetab ? $activetab->colorvars : ''),
+            'tabs' => $tabs->get_list(),
+            'hassubtabs' => $verticalall,
+            'hassecondrow' => !$verticalall && count($secondrow->tabs) > 0,
+            'secondrow' => $secondrow,
+            'activetabid' => $activetab ? $activetab->id : null,
+            'activetabtitle' => $activetab ? self::get_plain_title($activetab) : '',
+            // A raw "<" would end the style element. The CSS escape keeps the character for content.
+            'cssstyles' => str_replace('<', '\\3C ', $tabs->get_allcssstyles()),
+            'tabsectionbackground' => $background !== '' ? 'background: ' . $background . ';' : '',
+            'innerbody' => $innerbody,
+            'innerbodyvars' => $innerbody ? $activetab->colorvars : '',
+        ];
+    }
+
+    /**
+     * Adds an index tab and two sample subtabs to the opened tab of the preview, so subtabs can always be designed.
+     *
+     * @param singletab $parent Opened main tab without subtabs.
+     */
+    private function add_sample_subtabs(singletab $parent): void {
+        $index = new singletab(
+            $parent->section,
+            get_string('index', 'format_onetopic'),
+            null,
+            '',
+            null,
+            '',
+            'tab_level_1 tab_initial format_onetopic-sampletab'
+        );
+        $index->selected = true;
+        $parent->add_child($index);
+        foreach ([1, 2] as $number) {
+            $text = get_string('samplesubtab', 'format_onetopic', $number);
+            $parent->add_child(new singletab(
+                $parent->section,
+                $text,
+                null,
+                $text,
+                null,
+                '',
+                'tab_level_1 format_onetopic-sampletab'
+            ));
+        }
+        foreach ($parent->get_childs()->get_all() as $child) {
+            $child->colorvars = $parent->colorvars;
+        }
+    }
+
+    /**
+     * Returns the title of a tab as plain text, e.g. for looks that show it on the content area.
+     *
+     * @param singletab $tab Tab.
+     * @return string Plain text.
+     */
+    private static function get_plain_title(singletab $tab): string {
+        return trim(html_entity_decode(strip_tags((string)$tab->content), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
+    /**
+     * Returns the CSS classes of the tabs container for a tabs view.
+     *
+     * @param int $tabsview One of the TABSVIEW_* constants of the course format.
+     * @return string Classes.
+     */
+    private static function get_tabsview_class(int $tabsview): string {
+        switch ($tabsview) {
+            case \format_onetopic::TABSVIEW_VERTICAL:
+            case \format_onetopic::TABSVIEW_COURSEINDEX:
+                return 'verticaltabs';
+            case \format_onetopic::TABSVIEW_VERTICALALL:
+                return 'verticaltabs verticalalltabs';
+            case \format_onetopic::TABSVIEW_ONELINE:
+                return 'onelinetabs';
+            default:
+                return 'defaulttabs';
+        }
     }
 
     /**
@@ -64,6 +230,7 @@ class header implements \core\output\renderable, \core\output\templatable {
 
         $firstsection = ($course->realcoursedisplay == COURSE_DISPLAY_MULTIPAGE) ? 1 : 0;
         $currentsection = $format->get_sectionnum();
+        $tabsviewtype = $this->get_tabsview();
 
         $tabslist = [];
         $secondtabslist = null;
@@ -71,7 +238,7 @@ class header implements \core\output\renderable, \core\output\templatable {
         $activetab = null;
 
         if (
-            $course->tabsview != \format_onetopic::TABSVIEW_COURSEINDEX &&
+            $tabsviewtype != \format_onetopic::TABSVIEW_COURSEINDEX &&
             ($format->show_editor() || !$course->hidetabsbar)
         ) {
             $tabs = $this->get_tabs($format->get_modinfo(), $output);
@@ -81,21 +248,7 @@ class header implements \core\output\renderable, \core\output\templatable {
             $activetab = $tabs->get_active();
         }
 
-        switch ($course->tabsview) {
-            case \format_onetopic::TABSVIEW_VERTICAL:
-            case \format_onetopic::TABSVIEW_COURSEINDEX:
-                $tabsview = 'verticaltabs';
-                break;
-            case \format_onetopic::TABSVIEW_VERTICALALL:
-                $tabsview = 'verticaltabs verticalalltabs';
-                break;
-            case \format_onetopic::TABSVIEW_ONELINE:
-                $tabsview = 'onelinetabs';
-                break;
-            default:
-                $tabsview = 'defaulttabs';
-                break;
-        }
+        $tabsview = self::get_tabsview_class($tabsviewtype);
 
         foreach (\format_onetopic::$formatmsgs as $key => $msg) {
             if (is_string($msg)) {
@@ -107,12 +260,12 @@ class header implements \core\output\renderable, \core\output\templatable {
 
         $courseindex = '';
         $hassubtabs = false;
-        if ($course->tabsview == \format_onetopic::TABSVIEW_COURSEINDEX) {
+        if ($tabsviewtype == \format_onetopic::TABSVIEW_COURSEINDEX) {
             $renderer = $format->get_renderer($PAGE);
             $courseindex = $renderer->render_from_template('core_courseformat/local/courseindex/drawer', []);
             $hassecondrow = false;
             $hastopictabs = true;
-        } else if ($course->tabsview == \format_onetopic::TABSVIEW_VERTICALALL) {
+        } else if ($tabsviewtype == \format_onetopic::TABSVIEW_VERTICALALL) {
             $hastopictabs = $format->hastopictabs;
             $hassecondrow = false;
             $hassubtabs = true;
@@ -166,6 +319,14 @@ class header implements \core\output\renderable, \core\output\templatable {
             $tabsectionbackground = 'background: ' . $tabsectionbackground . ';';
         }
 
+        // The content area takes the colour of the open tab, unless the section defines its own background.
+        $appearance = $this->get_appearance();
+        $innerbody = $activetab && $activetab->colorvars !== '' && empty($tabsectionbackground);
+        // In a scene the section opens as a sheet above the picture.
+        if ($appearance->scene) {
+            $PAGE->requires->js_call_amd('format_onetopic/scene', 'init');
+        }
+
         $data = (object)[
             'uniqid' => $format->uniqid,
             'baseurl' => $CFG->wwwroot,
@@ -190,6 +351,18 @@ class header implements \core\output\renderable, \core\output\templatable {
             'cssstyles' => str_replace('<', '\\3C ', $tabscssstyles),
             'tabsectionbackground' => $tabsectionbackground,
             'subtabsectionbackground' => $subtabsectionbackground,
+            'appearanceclasses' => $appearance->get_container_classes(),
+            // The template escapes the hint.
+            'scenehint' => $appearance->scene ? format_string(
+                $appearance->scenehint,
+                true,
+                ['context' => \core\context\system::instance(), 'escape' => false]
+            ) : '',
+            // The colours of the open tab are also available to the content area, e.g. for looks.
+            'appearancestyle' => $appearance->get_container_style() . ($activetab ? $activetab->colorvars : ''),
+            'innerbody' => $innerbody,
+            'innerbodyvars' => $innerbody ? $activetab->colorvars : '',
+            'activetabtitle' => $activetab ? self::get_plain_title($activetab) : '',
         ];
 
         $initialsection = null;
@@ -210,7 +383,7 @@ class header implements \core\output\renderable, \core\output\templatable {
 
         // Load the JS module.
         $params = [
-            'formattype' => $course->tabsview,
+            'formattype' => $tabsviewtype,
             'icons' => [
                 'left' => $OUTPUT->pix_icon('t/collapsed_rtl', ''),
                 'right' => $OUTPUT->pix_icon('t/collapsed', ''),
@@ -239,6 +412,10 @@ class header implements \core\output\renderable, \core\output\templatable {
             $displaysection = $section;
         } else {
             $displaysection = $this->format->get_sectionnum();
+        }
+
+        if ($this->previewsection !== null) {
+            $displaysection = $this->previewsection;
         }
 
         if ($displaysection === null) {
@@ -295,6 +472,9 @@ class header implements \core\output\renderable, \core\output\templatable {
             }
 
             $formatoptions = course_get_format($course)->get_format_options($thissection);
+            if (isset($this->sectionoverrides[$thissection->id])) {
+                $formatoptions = array_merge($formatoptions, $this->sectionoverrides[$thissection->id]);
+            }
 
             $sectionname = get_section_name($course, $thissection);
             $title = $sectionname;
@@ -590,7 +770,8 @@ class header implements \core\output\renderable, \core\output\templatable {
             $localsection++;
         }
 
-        if ($this->format->show_editor()) {
+        // The preview on the course design page shows the tabs without editing controls.
+        if ($this->previewsection === null && $this->format->show_editor()) {
             $straddsection = get_string('increasesections', 'format_onetopic');
             $icon = $output->pix_icon('t/switch_plus', s($straddsection));
             $insertposition = $displaysection + 1;
@@ -626,6 +807,23 @@ class header implements \core\output\renderable, \core\output\templatable {
             $tabs->add($newtab);
         }
 
+        $this->get_appearance()->apply_to_tabs($tabs);
+
         return $tabs;
+    }
+
+    /**
+     * Returns the course-wide tab appearance.
+     *
+     * @return appearance
+     */
+    private function get_appearance(): appearance {
+        if ($this->appearance === null) {
+            $this->appearance = appearance::from_options(
+                $this->format->get_course(),
+                \core\di::get(appearance_settings::class)
+            );
+        }
+        return $this->appearance;
     }
 }

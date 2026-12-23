@@ -1,0 +1,354 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_onetopic/design_page
+
+    Course design page: preview on the left, settings as accordion on the right with a sticky save bar.
+    The controls have no names, the module format_onetopic/design copies their values into the hidden fields of the form.
+
+    @copyright  2026 Dunja Speckner
+    @author     Dunja Speckner
+
+    Example context (json):
+    {
+        "hasdesigns": true,
+        "categories": [{"key": "classic", "label": "Classic", "hint": "", "active": true, "designs": []}],
+        "designs": [{"key": "calm", "name": "Calm", "description": "Only lines", "look": "plain", "palette": "classic", "large": 0,
+            "classes": "defaulttabs", "containerstyle": "", "innerbody": false, "innerbodyvars": "", "tabs": [], "secondrow": {"tabs": []} }],
+        "tabsviews": [{"value": 0, "label": "Standard", "icon": "top", "checked": true}],
+        "contentstyles": [{"value": "frame", "label": "Frame", "checked": true}],
+        "modes": [{"value": "", "label": "Standard", "checked": true}],
+        "sizes": [{"field": "tablarge", "value": "0", "label": "normal", "checked": true}],
+        "weights": [{"field": "tabbold", "value": "0", "label": "normal", "checked": true}],
+        "schoolfont": false,
+        "borders": [{"field": "tabborder", "value": "", "label": "As design", "checked": true}],
+        "borderstyles": [{"field": "tabborderstyle", "value": "", "label": "solid", "checked": true}],
+        "radii": [{"field": "tabradius", "value": "", "label": "As design", "checked": true}],
+        "icons": [{"identifier": "core:i/folder", "name": "i/folder", "icon": "<i class=\"fa fa-folder\"></i>"}],
+        "hasfonts": false,
+        "fonts": [],
+        "canownstyles": true,
+        "canbackground": true,
+        "backgroundeditor": "<input type=\"text\">",
+        "tabstyleseditor": "",
+        "help": {"colors": "", "font": "", "thistab": "", "background": "", "content": ""}
+    }
+}}
+<div class="format_onetopic-design" data-region="format_onetopic-design">
+    <div class="format_onetopic-designpreview">
+        <div class="format_onetopic-stick">
+            <div class="format_onetopic-devices">
+                <div class="format_onetopic-layout">
+                    <span class="fw-semibold">{{#str}} layout, format_onetopic {{/str}}</span>
+                    <div class="format_onetopic-seg" role="radiogroup" aria-label="{{#str}} layout, format_onetopic {{/str}}"
+                        data-region="format_onetopic-layout">
+                        {{#tabsviews}}
+                            <label><input type="radio" name="format_onetopic_tabsview" value="{{value}}" data-field="tabsview"
+                                {{#checked}}checked{{/checked}}><span class="format_onetopic-layouticon {{icon}}" aria-hidden="true"></span>{{label}}</label>
+                        {{/tabsviews}}
+                    </div>
+                    <span class="small text-muted" data-region="format_onetopic-verticalhint" hidden>{{#str}} lookvertical_hint, format_onetopic {{/str}}</span>
+                </div>
+                <span class="flex-grow-1"></span>
+                <div class="btn-group btn-group-sm format_onetopic-devicebtns" role="radiogroup" aria-label="{{#str}} previewdevice, format_onetopic {{/str}}">
+                    <label class="btn btn-outline-secondary active" title="{{#str}} device_desktop, format_onetopic {{/str}}">
+                        <input type="radio" class="visually-hidden" name="format_onetopic_device" value="desktop" data-device="desktop" checked>
+                        <i class="fa fa-desktop" aria-hidden="true"></i><span class="visually-hidden">{{#str}} device_desktop, format_onetopic {{/str}}</span>
+                    </label>
+                    <label class="btn btn-outline-secondary" title="{{#str}} device_tablet, format_onetopic {{/str}}">
+                        <input type="radio" class="visually-hidden" name="format_onetopic_device" value="tablet" data-device="tablet">
+                        <i class="fa fa-tablet" aria-hidden="true"></i><span class="visually-hidden">{{#str}} device_tablet, format_onetopic {{/str}}</span>
+                    </label>
+                    <label class="btn btn-outline-secondary" title="{{#str}} device_phone, format_onetopic {{/str}}">
+                        <input type="radio" class="visually-hidden" name="format_onetopic_device" value="phone" data-device="phone">
+                        <i class="fa fa-mobile" aria-hidden="true"></i><span class="visually-hidden">{{#str}} device_phone, format_onetopic {{/str}}</span>
+                    </label>
+                </div>
+            </div>
+            <p class="small text-muted mb-1">{{#str}} designpreview_help, format_onetopic {{/str}}</p>
+            <div class="format_onetopic-previewframe" data-device="desktop" data-region="format_onetopic-preview" aria-live="polite">
+                {{> core/loading }}
+            </div>
+        </div>
+    </div>
+
+    <div class="format_onetopic-designpanel">
+        <div class="format_onetopic-resetbar">
+            <button type="button" class="btn btn-outline-danger btn-sm" data-action="format_onetopic-resetall"
+                title="{{#str}} resetall_desc, format_onetopic {{/str}}">↺ {{#str}} resetall, format_onetopic {{/str}}</button>
+        </div>
+        <div class="accordion" id="format_onetopic-accordion">
+            {{#hasdesigns}}
+            <section class="format_onetopic-designchoice">
+                <h3 class="format_onetopic-group">
+                    <button type="button" class="format_onetopic-designtoggle" data-bs-toggle="collapse"
+                        data-bs-target="#format_onetopic-designbody" aria-expanded="true" aria-controls="format_onetopic-designbody">
+                        <span class="format_onetopic-stepn">1</span> {{#str}} designs_choose, format_onetopic {{/str}}
+                        <small class="ms-auto text-muted" data-region="format_onetopic-designname" hidden>{{#str}} lookselected, format_onetopic {{/str}}
+                            <b></b></small>
+                        <span class="format_onetopic-designchange">{{#str}} designs_change, format_onetopic {{/str}}</span>
+                    </button>
+                </h3>
+                <div class="collapse show" id="format_onetopic-designbody">
+                <div class="format_onetopic-cattabs" role="tablist" aria-label="{{#str}} designs_choose, format_onetopic {{/str}}">
+                    {{#categories}}
+                        <button type="button" role="tab" class="format_onetopic-cattab" id="format_onetopic-cat-{{key}}"
+                            aria-controls="format_onetopic-catpanel-{{key}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}"
+                            tabindex="{{#active}}0{{/active}}{{^active}}-1{{/active}}" data-action="format_onetopic-category">{{label}}</button>
+                    {{/categories}}
+                </div>
+                {{#categories}}
+                    <div role="tabpanel" class="format_onetopic-catpanel" id="format_onetopic-catpanel-{{key}}"
+                        aria-labelledby="format_onetopic-cat-{{key}}"{{^active}} hidden{{/active}}>
+                        <p class="small text-muted mb-2">{{hint}}</p>
+                        <div class="format_onetopic-lookcards format_onetopic-lookcards-small">
+                            {{#designs}}
+                            <div class="format_onetopic-lookcard position-relative">
+                                {{>format_onetopic/design_thumb}}
+                                <button type="button" class="btn btn-link p-0 fw-bold stretched-link text-start"
+                                    data-action="format_onetopic-selectdesign" data-look="{{look}}" data-palette="{{palette}}"
+                                    data-large="{{large}}" aria-pressed="false">{{name}}</button>
+                                <small class="text-muted">{{description}}</small>
+                            </div>
+                            {{/designs}}
+                        </div>
+                    </div>
+                {{/categories}}
+                <div class="format_onetopic-quick">
+                    <input type="checkbox" class="btn-check" id="format_onetopic_schoolfont_quick" data-field="tabschoolfont"
+                        {{#schoolfont}}checked{{/schoolfont}}>
+                    <label class="btn btn-outline-primary btn-sm" for="format_onetopic_schoolfont_quick">
+                        <span class="format_onetopic-schoolfontsample" aria-hidden="true">Aa</span> {{#str}} tabschoolfont, format_onetopic {{/str}}
+                    </label>
+                    <span class="small text-muted">{{#str}} quick_hint, format_onetopic {{/str}}</span>
+                </div>
+                </div>
+            </section>
+            {{/hasdesigns}}
+            <div class="format_onetopic-group">
+                <span class="format_onetopic-stepn">{{#hasdesigns}}2{{/hasdesigns}}{{^hasdesigns}}1{{/hasdesigns}}</span>
+                {{#str}} customise, format_onetopic {{/str}} <small class="text-muted">– {{#str}} optional, format_onetopic {{/str}}</small>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#format_onetopic-acc-colors" aria-expanded="false" aria-controls="format_onetopic-acc-colors">
+                        {{#str}} tabcolormode, format_onetopic {{/str}}
+                    </button>
+                </h3>
+                <div id="format_onetopic-acc-colors" class="accordion-collapse collapse" data-bs-parent="#format_onetopic-accordion">
+                    <div class="accordion-body d-flex flex-column gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="format_onetopic-seg" role="radiogroup" aria-label="{{#str}} tabcolormode, format_onetopic {{/str}}">
+                                {{#modes}}
+                                    <label><input type="radio" name="format_onetopic_mode" value="{{value}}" data-field="tabcolormode"
+                                        {{#checked}}checked{{/checked}}>{{label}}</label>
+                                {{/modes}}
+                            </div>
+                            {{{help.colors}}}
+                        </div>
+                        <div data-region="format_onetopic-colors"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#format_onetopic-acc-font" aria-expanded="false" aria-controls="format_onetopic-acc-font">
+                        {{#str}} cssfont, format_onetopic {{/str}}
+                    </button>
+                </h3>
+                <div id="format_onetopic-acc-font" class="accordion-collapse collapse" data-bs-parent="#format_onetopic-accordion">
+                    <div class="accordion-body d-flex flex-column gap-3">
+                        <div>
+                            <input type="checkbox" class="btn-check" id="format_onetopic_schoolfont" data-field="tabschoolfont"
+                                {{#schoolfont}}checked{{/schoolfont}}>
+                            <label class="btn btn-outline-primary format_onetopic-schoolfontbtn" for="format_onetopic_schoolfont">
+                                <span class="format_onetopic-schoolfontsample" aria-hidden="true">Aa</span>
+                                <span>{{#str}} tabschoolfont, format_onetopic {{/str}}<br>
+                                    <small>{{#str}} tabschoolfont_desc, format_onetopic {{/str}}</small></span>
+                            </label>
+                        </div>
+                        <div class="format_onetopic-row">
+                            <span class="format_onetopic-rowlabel">{{#str}} fontsize, format_onetopic {{/str}}</span>
+                            <div class="format_onetopic-seg sm" role="radiogroup" aria-label="{{#str}} fontsize, format_onetopic {{/str}}">
+                                {{#sizes}}
+                                    <label><input type="radio" name="format_onetopic_{{field}}" value="{{value}}" data-field="{{field}}"
+                                        {{#checked}}checked{{/checked}}>{{label}}</label>
+                                {{/sizes}}
+                            </div>
+                        </div>
+                        <div class="format_onetopic-row">
+                            <span class="format_onetopic-rowlabel">{{#str}} fontweight, format_onetopic {{/str}}</span>
+                            <div class="format_onetopic-seg sm" role="radiogroup" aria-label="{{#str}} fontweight, format_onetopic {{/str}}">
+                                {{#weights}}
+                                    <label><input type="radio" name="format_onetopic_{{field}}" value="{{value}}" data-field="{{field}}"
+                                        {{#checked}}checked{{/checked}}>{{label}}</label>
+                                {{/weights}}
+                            </div>
+                        </div>
+                        {{#hasfonts}}
+                            <div class="format_onetopic-row">
+                                <label for="format_onetopic_font" class="format_onetopic-rowlabel mb-0">{{#str}} tabfont, format_onetopic {{/str}}</label>
+                                <select class="form-select form-select-sm w-auto" id="format_onetopic_font" data-field="tabfont">
+                                    {{#fonts}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/fonts}}
+                                </select>
+                                {{{help.font}}}
+                            </div>
+                        {{/hasfonts}}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#format_onetopic-acc-border" aria-expanded="false" aria-controls="format_onetopic-acc-border">
+                        {{#str}} cssborder, format_onetopic {{/str}}
+                    </button>
+                </h3>
+                <div id="format_onetopic-acc-border" class="accordion-collapse collapse" data-bs-parent="#format_onetopic-accordion">
+                    <div class="accordion-body d-flex flex-column gap-3">
+                        <div class="format_onetopic-row">
+                            <span class="format_onetopic-rowlabel">{{#str}} tabborder, format_onetopic {{/str}}</span>
+                            <div class="format_onetopic-seg sm" role="radiogroup" aria-label="{{#str}} tabborder, format_onetopic {{/str}}">
+                                {{#borders}}
+                                    <label><input type="radio" name="format_onetopic_{{field}}" value="{{value}}" data-field="{{field}}"
+                                        {{#checked}}checked{{/checked}}>{{label}}</label>
+                                {{/borders}}
+                            </div>
+                        </div>
+                        <div class="format_onetopic-row" data-region="format_onetopic-borderstyle">
+                            <span class="format_onetopic-rowlabel">{{#str}} tabborderstyle, format_onetopic {{/str}}</span>
+                            <div class="format_onetopic-seg sm" role="radiogroup" aria-label="{{#str}} tabborderstyle, format_onetopic {{/str}}">
+                                {{#borderstyles}}
+                                    <label><input type="radio" name="format_onetopic_{{field}}" value="{{value}}" data-field="{{field}}"
+                                        {{#checked}}checked{{/checked}}>{{label}}</label>
+                                {{/borderstyles}}
+                            </div>
+                        </div>
+                        <div class="format_onetopic-row">
+                            <span class="format_onetopic-rowlabel">{{#str}} tabradius, format_onetopic {{/str}}</span>
+                            <div class="format_onetopic-seg sm" role="radiogroup" aria-label="{{#str}} tabradius, format_onetopic {{/str}}">
+                                {{#radii}}
+                                    <label><input type="radio" name="format_onetopic_{{field}}" value="{{value}}" data-field="{{field}}"
+                                        {{#checked}}checked{{/checked}}>{{label}}</label>
+                                {{/radii}}
+                            </div>
+                        </div>
+                        <p class="small text-muted mb-0">{{#str}} tabborder_hint, format_onetopic {{/str}}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#format_onetopic-acc-fine" aria-expanded="false" aria-controls="format_onetopic-acc-fine">
+                        {{#str}} finetuning, format_onetopic {{/str}}
+                    </button>
+                </h3>
+                <div id="format_onetopic-acc-fine" class="accordion-collapse collapse" data-bs-parent="#format_onetopic-accordion">
+                    <div class="accordion-body d-flex flex-column gap-3">
+                        <div class="format_onetopic-row" data-show-colors="1">
+                            <span class="format_onetopic-rowlabel">{{#str}} tabcontent, format_onetopic {{/str}}</span>
+                            <div class="format_onetopic-seg sm" role="radiogroup" aria-label="{{#str}} tabcontent, format_onetopic {{/str}}">
+                                {{#contentstyles}}
+                                    <label><input type="radio" name="format_onetopic_tabcontent" value="{{value}}" data-field="tabcontent"
+                                        {{#checked}}checked{{/checked}}>{{label}}</label>
+                                {{/contentstyles}}
+                            </div>
+                            {{{help.content}}}
+                        </div>
+                        <p class="small text-muted mb-0">{{#str}} readable_info, format_onetopic {{/str}}</p>
+                        {{#canownstyles}}
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button type="button" class="btn btn-outline-danger btn-sm" data-action="format_onetopic-clearstyles">
+                                    {{#str}} stylesclear, format_onetopic {{/str}}
+                                </button>
+                                <span class="small text-muted">{{#str}} stylesclear_desc, format_onetopic {{/str}}</span>
+                            </div>
+                        {{/canownstyles}}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" data-region="format_onetopic-tabpanel">
+                <h3 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#format_onetopic-acc-tab" aria-expanded="false" aria-controls="format_onetopic-acc-tab">
+                        {{#str}} thistab, format_onetopic {{/str}}
+                        <span class="badge rounded-pill text-bg-light ms-2" data-region="format_onetopic-tabname"></span>
+                    </button>
+                </h3>
+                <div id="format_onetopic-acc-tab" class="accordion-collapse collapse" data-bs-parent="#format_onetopic-accordion">
+                    <div class="accordion-body">
+                        <p class="text-muted" data-region="format_onetopic-tabhint">{{#str}} thistab_hint, format_onetopic {{/str}} {{{help.thistab}}}</p>
+                        <div data-region="format_onetopic-tabcontrols" hidden>
+                            {{#canownstyles}}
+                                <div class="mb-3" data-region="format_onetopic-iconpicker">
+                                    <div class="format_onetopic-row">
+                                        <span class="format_onetopic-rowlabel">{{#str}} tabicon, format_onetopic {{/str}}</span>
+                                        <span class="format_onetopic-iconcurrent" data-region="format_onetopic-iconcurrent"></span>
+                                        <span class="small text-muted" data-region="format_onetopic-iconnone">{{#str}} tabicon_none, format_onetopic {{/str}}</span>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="format_onetopic-iconremove">
+                                            {{#str}} tabiconremove, format_onetopic {{/str}}
+                                        </button>
+                                    </div>
+                                    <input type="search" class="form-control form-control-sm my-2" data-region="format_onetopic-iconsearch"
+                                        placeholder="{{#str}} tabicon_search, format_onetopic {{/str}}"
+                                        aria-label="{{#str}} tabicon_search, format_onetopic {{/str}}">
+                                    <div class="format_onetopic-icongrid">
+                                        {{#icons}}
+                                            <button type="button" class="btn btn-light" data-icon="{{identifier}}" data-name="{{name}}"
+                                                title="{{name}}" aria-pressed="false">{{{icon}}}<span class="visually-hidden">{{name}}</span></button>
+                                        {{/icons}}
+                                    </div>
+                                </div>
+                                <div class="format_onetopic-seg mb-2" role="radiogroup" aria-label="{{#str}} thistab, format_onetopic {{/str}}">
+                                    <label><input type="radio" name="format_onetopic_tabmode" value="inherit" data-tabmode="inherit">
+                                        {{#str}} tabmode_inherit, format_onetopic {{/str}}</label>
+                                    <label><input type="radio" name="format_onetopic_tabmode" value="own" data-tabmode="own">
+                                        {{#str}} tabmode_own, format_onetopic {{/str}}</label>
+                                </div>
+                                <div class="mb-3" data-region="format_onetopic-tabstyles" hidden>{{{tabstyleseditor}}}</div>
+                            {{/canownstyles}}
+                            {{#canbackground}}
+                                <div data-region="format_onetopic-background">
+                                    <label for="id_ot_tabsectionbackground" class="form-label">{{#str}} tabsectionbackground, format_onetopic {{/str}}</label>
+                                    {{{help.background}}}
+                                    {{{backgroundeditor}}}
+                                </div>
+                            {{/canbackground}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="format_onetopic-savebar">
+        <button type="button" class="btn btn-outline-secondary" data-action="format_onetopic-undo" disabled>
+            ↶ {{#str}} undo, format_onetopic {{/str}}
+        </button>
+        <span class="flex-grow-1"></span>
+        <button type="submit" class="btn btn-secondary" name="cancel" value="1" data-skip-validation="1" data-cancel="1"
+            formnovalidate>{{#str}} cancel {{/str}}</button>
+        <button type="submit" class="btn btn-primary" name="submitbutton" value="1">{{#str}} savechanges {{/str}}</button>
+    </div>
+</div>

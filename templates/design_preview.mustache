@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_onetopic/design_preview
+
+    Preview of the course design page, rendered with the same tab templates and styles as the course page.
+
+    @copyright  2026 Dunja Speckner
+    @author     Dunja Speckner
+
+    Example context (json):
+    {
+        "summary": "Look: Standard · Colours of a palette (9 colours)",
+        "tabsviewclass": "defaulttabs",
+        "appearanceclasses": "onetopic-colored",
+        "appearancestyle": "--ot-c: #3D8FD9;",
+        "tabs": [{"id": 12, "text": "Topic 1", "title": "Topic 1", "active": true, "specialclass": "", "colorvars": "--ot-c: #3D8FD9;"}],
+        "hassubtabs": false,
+        "hassecondrow": false,
+        "secondrow": {"tabs": []},
+        "activetabid": 12,
+        "activetabtitle": "Topic 1",
+        "cssstyles": "",
+        "tabsectionbackground": "",
+        "innerbody": false,
+        "innerbodyvars": "",
+        "ownstylescount": 2
+    }
+}}
+<p class="format_onetopic-nowis">
+    {{#str}} currentsummary, format_onetopic {{/str}} <b>{{summary}}</b>
+    <span class="badge rounded-pill bg-success-subtle text-success ms-1">✓ {{#str}} readable, format_onetopic {{/str}}</span>
+</p>
+<div class="format-onetopic">
+    <div id="tabs-tree-start" class="onetopic-preview {{tabsviewclass}} hastopictabs {{#hassecondrow}}hassecondrow{{/hassecondrow}} {{appearanceclasses}}"{{#appearancestyle}} style="{{.}}"{{/appearancestyle}}>
+        {{#cssstyles}}
+            <style>{{{cssstyles}}}</style>
+        {{/cssstyles}}
+        <div class="tabs-wrapper">
+            {{>format_onetopic/courseformat/tabtree}}
+        </div>
+        <div class="onetopic-tab-body{{#tabsectionbackground}} onetopic-withsectionbg{{/tabsectionbackground}}{{#innerbody}} onetopic-innerbody{{/innerbody}}"
+            data-tabid="{{activetabid}}"
+            {{#activetabtitle}}data-tabtitle="{{.}}"{{/activetabtitle}}
+            {{#tabsectionbackground}}style="{{tabsectionbackground}}"{{/tabsectionbackground}}
+            {{#innerbody}}style="{{innerbodyvars}}"{{/innerbody}}>
+            {{#hassecondrow}}
+                {{#secondrow}}
+                    {{>format_onetopic/courseformat/tabtree}}
+                {{/secondrow}}
+            {{/hassecondrow}}
+            <div class="p-3">{{#str}} previewcontent, format_onetopic {{/str}}</div>
+        </div>
+    </div>
+</div>
+{{#ownstylescount}}
+    <div class="format_onetopic-note mt-2">
+        <span>{{#str}} ownstyles_info, format_onetopic, {{ownstylescount}} {{/str}}</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="format_onetopic-clearstyles">
+            {{#str}} stylesclear, format_onetopic {{/str}}
+        </button>
+    </div>
+{{/ownstylescount}}

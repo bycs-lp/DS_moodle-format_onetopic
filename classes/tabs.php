@@ -96,6 +96,7 @@ class tabs {
             $newtab->availablemessage = $tab->availablemessage;
             $newtab->uniqueid = 'tab-' . time() . '-' . rand(0, 1000);
             $newtab->id = !empty($tab->id) ? $tab->id : null;
+            $newtab->colorvars = $tab->colorvars;
 
             if ($assubtabs && empty($tab->icons)) {
                 $tab->icons = $tab->parenttab->icons;
@@ -147,9 +148,13 @@ class tabs {
                             break;
                     }
 
+                    $html = \core\di::get(\format_onetopic\local\tab_icons::class)->render($OUTPUT, $icon, $tab->title);
+                    if ($html === null) {
+                        continue;
+                    }
                     $newtab->icons[$state] = (object)[
                         'state' => $state,
-                        'icon' => $OUTPUT->pix_icon($tokens[1], $tab->title, $tokens[0]),
+                        'icon' => $html,
                         'visible' => $visible,
                     ];
                 }
@@ -264,6 +269,15 @@ class tabs {
         }
 
         return implode(' ', $css);
+    }
+
+    /**
+     * Returns all tabs of this level.
+     *
+     * @return singletab[] Tabs in display order.
+     */
+    public function get_all(): array {
+        return $this->tabslist;
     }
 
     /**
